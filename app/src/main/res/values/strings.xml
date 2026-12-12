@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Goat nuuge</string>
+    <string name="accessibility_description">Goat nuuge reads the eDahab exchange pop-ups, types your PIN into them and closes them, only while you have pressed Start.</string>
+</resources>

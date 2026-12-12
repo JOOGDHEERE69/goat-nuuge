@@ -1,0 +1,5 @@
+# Copy to key.properties (gitignored) and fill in. Keep the keystore outside the repo.
+storeFile=C:/path/to/goat-nuuge-release.jks
+storePassword=
+keyAlias=goatnuuge
+keyPassword=
