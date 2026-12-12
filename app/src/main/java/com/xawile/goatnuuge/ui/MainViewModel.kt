@@ -42,6 +42,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var sims by mutableStateOf(emptyList<Sim>())
         private set
+    /** Buys today per SIM: the limit is per buyer number. */
+    var simCounts by mutableStateOf(emptyMap<Int, Int>())
+        private set
     var hasPin by mutableStateOf(false)
         private set
     var missing by mutableStateOf(emptyList<Need>())
@@ -75,6 +78,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             var wasRunning = BuyLoop.status.value.running
             BuyLoop.status.collect { s ->
                 buys = Store.buys(ctx)
+                simCounts = sims.associate { it.subId to Store.countToday(ctx, it.subId) }
                 if (s.limitAlert) showLimit = true
                 if (wasRunning && !s.running) {
                     val reason = s.lastStop
@@ -102,9 +106,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             Store.saveSubId(ctx, sub)
         }
         subId = sub
+        simCounts = sims.associate { it.subId to Store.countToday(ctx, it.subId) }
         BuyLoop.refreshCount(ctx)
         buys = Store.buys(ctx)
     }
+
+    /** The chosen SIM's label, or null when none is chosen or it is gone. */
+    val simLabel: String? get() = sims.firstOrNull { it.subId == subId }?.label
 
     fun go(to: Screen) {
         if (to == Screen.HOME) reload()

@@ -1,0 +1,31 @@
+{
+  "brand": "Goat nuuge",
+  "tagline": "Keeps dialling until the dollars land",
+  "brief": "An Android app for Xawile system customers that buys US dollars with Somaliland shillings over eDahab, retrying as fast as eDahab answers until a buy goes through. It should feel fast, persistent and dependable, and sit next to Xawile system's green.",
+  "adjectives": ["persistent", "fast", "dependable", "local"],
+  "criteria": "Success: no dollar signs, globes or refresh arrows; reads at 16 px as a launcher and notification icon; one colour; owns the USSD world it works in.",
+  "industry": "finance",
+  "mockups": ["app-icon", "favicon-tab", "social", "payment-card", "website", "sticker"],
+  "nav": ["How it works", "Download", "Support"],
+  "brand_color": "#15803D",
+  "greyscale": false,
+  "designer": "Goat nuuge",
+  "round": 2,
+  "concepts": [
+    {
+      "name": "Hash",
+      "symbol": "goat-nuuge-symbol-black.svg",
+      "lockup": "goat-nuuge-horizontal-black.svg",
+      "symbol_on_tile": "goat-nuuge-symbol-white.svg",
+      "tile_color": "#15803D",
+      "idea": "The USSD # that lands: the last key of every eDahab code, with the bought dollar solid in its centre.",
+      "rationale": [
+        "Built from the one key every USSD code ends with, so it belongs to this product and no bank",
+        "The solid centre cell is the buy going through; the open grid around it is the tries",
+        "Slanted 15° for speed; one weight, one colour, reads at 16 px with the small cut"
+      ]
+    }
+  ],
+  "recommendation": "Hash, approved. Brand green #15803D on white, white on green for the app icon; the heavier small cut below 24 px.",
+  "next_steps": ["Ship in Goat nuuge 1.1.0 (launcher, notification and in-app mark)", "Use the horizontal lockup for the download page and posts", "Trademark search before wider use"]
+}

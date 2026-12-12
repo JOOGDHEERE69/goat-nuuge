@@ -17,7 +17,7 @@ background schedule.
 | | |
 |---|---|
 | App ID | `com.xawile.goatnuuge`, min SDK 26, target 36 |
-| UI | Kotlin + Jetpack Compose (Material 3), Xawile's look (green, slate, Inter, 1 px borders) |
+| UI | Kotlin + Jetpack Compose (Material 3): Xawile's green/slate palette and Inter, redesigned 1.1.0 (see Design) |
 | Engine | Kotlin, standard Android SDK (accessibility service, foreground service) |
 | Backend | Xawile's Supabase project, publishable key only, **read-only** |
 
@@ -46,6 +46,21 @@ the debug key. `assembleRelease` → `app/build/outputs/apk/release/app-release.
 | `net/Supabase.kt`, `net/Licence.kt` | Email sign-in, token refresh, local sign-out, licence read |
 | `ui/` | Sign in, Home, Permissions, Log; `AppDialog` mirrors Xawile's `app_dialog.dart` |
 
+## Design (1.1.0)
+
+- Operate-mode tool: one screen does the work. No filled "hero" slab; the status panel is an
+  instrument: state line with a live dot, the count in big tabular figures, and a **20-segment
+  meter** for the buyer SIM ("Buys today on SIM 1 · …").
+- Settings are native grouped rows (label left, value right, chevron; a lock while running).
+  Editing happens in bottom sheets (`EditSheet`), confirmations in `AppDialog`.
+- Exchanger rows: ordinal, number on one line (`0657 450 000`), one ⋮ menu (Edit, Move up/down,
+  Remove). Tap the row to edit.
+- All numbers use tabular figures (`TextStyle.tabular()`). Sentence-case section headers.
+- Logo: concept B "Hash" (the USSD # with a solid centre). Sources and concept sheet in
+  `branding/`; `branding/make_icons.py` writes the launcher, notification and in-app vectors.
+- Screens are rendered to PNG by `ScreensScreenshotTest` (Robolectric + Roborazzi) into
+  `app/build/outputs/roborazzi/` on `testDebugUnitTest`.
+
 ## Pop-ups (lower-cased, whitespace collapsed, newest stacked answer only)
 
 | Kind | Key | Action |
@@ -62,6 +77,8 @@ the debug key. `assembleRelease` → `app/build/outputs/apk/release/app-release.
 
 - Never dial while any USSD pop-up (or "running…") is on screen.
 - Never type the PIN into B, never press Send on B. PIN at most once per dial.
+- The 20/day limit is **per buyer SIM** (the customer's own number), keyed by subscription ID and
+  local date. Switching SIM shows that SIM's own count; the SIM sheet lists each SIM's n/20.
 - Stops: 20 buys today on the SIM, answer D, balance in B below the amount, Stop pressed
   (immediate; if the PIN already went out, the last answer is read and counted first),
   permission / accessibility / SIM lost, licence lost, a pop-up that will not close.

@@ -1,8 +1,6 @@
 package com.xawile.goatnuuge.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,6 +8,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,7 +18,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material.icons.rounded.Autorenew
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -34,7 +32,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -56,19 +53,21 @@ fun SignInScreen(vm: MainViewModel) {
             .systemBarsPadding()
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 32.dp),
+            .padding(horizontal = 24.dp, vertical = 40.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Box(
-            Modifier.size(56.dp).background(MaterialTheme.colorScheme.primary, RoundedCornerShape(Radius.base)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(Icons.Rounded.Autorenew, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
-        }
+        MarkTile(52.dp)
+        Spacer(Modifier.height(8.dp))
         Column {
-            Text("Goat nuuge", style = MaterialTheme.typography.headlineMedium)
-            Text("Sign in to start buying dollars.", style = MaterialTheme.typography.bodyMedium, color = muted)
+            Text("Sign in", style = MaterialTheme.typography.headlineMedium)
+            Text(
+                "Use your Xawile system email and password.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = muted,
+                modifier = Modifier.padding(top = 4.dp),
+            )
         }
+        Spacer(Modifier.height(4.dp))
         OutlinedTextField(
             value = email,
             onValueChange = { email = it },
@@ -115,7 +114,7 @@ fun SignInScreen(vm: MainViewModel) {
             }
         }
         Text(
-            "Accounts come from Xawile system. Use the same email and password.",
+            "No account? Accounts are made in Xawile system; there is no sign-up here.",
             style = MaterialTheme.typography.bodySmall,
             color = muted,
         )

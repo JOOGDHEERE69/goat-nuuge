@@ -63,7 +63,7 @@ fun LogScreen(vm: MainViewModel) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.statusBarsPadding().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { vm.go(Screen.HOME) }) { Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Back") }
-            Text("Log", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            Text("Activity log", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             IconButton(onClick = { reload++ }) { Icon(Icons.Outlined.Refresh, "Refresh") }
             IconButton(onClick = {
                 scope.launch {

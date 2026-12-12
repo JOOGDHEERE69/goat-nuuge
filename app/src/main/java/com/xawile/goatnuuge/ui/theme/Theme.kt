@@ -170,8 +170,8 @@ private val shapes = Shapes(
 )
 
 @Composable
-fun GoatTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+fun GoatTheme(darkOverride: Boolean? = null, content: @Composable () -> Unit) {
+    val dark = darkOverride ?: isSystemInDarkTheme()
     val extra = if (dark) {
         ExtraColors(Palette.darkBorder, Palette.darkMuted, Palette.darkMutedFg, Palette.darkHero, Palette.darkPartial)
     } else {
