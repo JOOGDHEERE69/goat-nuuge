@@ -60,9 +60,11 @@ android {
 }
 
 // Screenshot tests (Robolectric + Roborazzi) record PNGs into app/build/outputs/roborazzi.
+// Opt-in with -Pscreenshots: the first run downloads ~200 MB of Android runtime.
 tasks.withType<Test>().configureEach {
     systemProperty("roborazzi.test.record", "true")
     systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+    if (!project.hasProperty("screenshots")) filter { excludeTestsMatching("*ScreenshotTest") }
 }
 
 kotlin {

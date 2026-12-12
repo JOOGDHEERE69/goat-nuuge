@@ -58,8 +58,9 @@ the debug key. `assembleRelease` → `app/build/outputs/apk/release/app-release.
 - All numbers use tabular figures (`TextStyle.tabular()`). Sentence-case section headers.
 - Logo: concept B "Hash" (the USSD # with a solid centre). Sources and concept sheet in
   `branding/`; `branding/make_icons.py` writes the launcher, notification and in-app vectors.
-- Screens are rendered to PNG by `ScreensScreenshotTest` (Robolectric + Roborazzi) into
-  `app/build/outputs/roborazzi/` on `testDebugUnitTest`.
+- Screens can be rendered to PNG by `ScreensScreenshotTest` (Robolectric + Roborazzi) into
+  `app/build/outputs/roborazzi/`. Opt-in: `testDebugUnitTest -Pscreenshots` (the first run downloads
+  ~200 MB of Android runtime, too slow on the office connection, so it is off by default).
 
 ## Pop-ups (lower-cased, whitespace collapsed, newest stacked answer only)
 
