@@ -17,6 +17,9 @@ import java.io.IOException
  * `license_keys` — they tie the key to one phone and would disturb the
  * customer's Xawile phone.
  *
+ * One account, one phone: every check first claims this phone
+ * ([DeviceLock]). A phone that isn't the locked one is signed out.
+ *
  * With no connection, the last good check counts for up to 24 h.
  */
 object Licence {
@@ -24,20 +27,49 @@ object Licence {
     private const val KEY_GOOD_WALL = "good_wall"
     private const val KEY_GOOD_ELAPSED = "good_elapsed"
     private const val KEY_GOOD_BOOT = "good_boot"
+    private const val KEY_REFUSED = "refused_other_device"
     private const val OFFLINE_GRACE_MS = 24 * 60 * 60_000L
 
-    data class Result(val allowed: Boolean, val signedOut: Boolean, val message: String)
+    data class Result(
+        val allowed: Boolean,
+        val signedOut: Boolean,
+        val message: String,
+        /** The account is locked to another phone; this one was signed out. */
+        val otherDevice: Boolean = false,
+    )
 
     suspend fun check(context: Context): Result {
-        val session = Session.load(context)
-            ?: return Result(allowed = false, signedOut = true, message = "Signed out.")
+        val session = Session.load(context) ?: return if (prefs(context).getBoolean(KEY_REFUSED, false)) {
+            // Refused earlier (e.g. by the check while running): say why once more on the sign-in screen.
+            prefs(context).edit().remove(KEY_REFUSED).apply()
+            Result(allowed = false, signedOut = true, otherDevice = true, message = DeviceLock.OTHER_PHONE_TEXT)
+        } else {
+            Result(allowed = false, signedOut = true, message = "Signed out.")
+        }
         return try {
             var token = Auth.accessToken(context) ?: return signedOut()
-            var r = query(session.userId, token)
-            if (r.code == 401) {
+            var claim = DeviceLock.claim(context, token)
+            if (claim.code == 401) {
                 token = Auth.accessToken(context, forceRefresh = true) ?: return signedOut()
-                r = query(session.userId, token)
+                claim = DeviceLock.claim(context, token)
             }
+            when {
+                claim.code == 401 -> return signedOut()
+                !claim.ok -> return offline(context, "Device check error ${claim.code}")
+                DeviceLock.isOtherDevice(claim) -> {
+                    LogWriter.warn(context, "licence", "Account is locked to another phone: signed out here")
+                    runCatching { Supabase.call("POST", "/auth/v1/logout?scope=local", bearer = token) }
+                    Session.clear(context)
+                    forget(context)
+                    prefs(context).edit().putBoolean(KEY_REFUSED, true).apply()
+                    return Result(
+                        allowed = false, signedOut = true, otherDevice = true,
+                        message = DeviceLock.OTHER_PHONE_TEXT,
+                    )
+                }
+            }
+            prefs(context).edit().remove(KEY_REFUSED).apply() // this phone holds the lock
+            val r = query(session.userId, token)
             when {
                 r.ok -> {
                     val rows = try {

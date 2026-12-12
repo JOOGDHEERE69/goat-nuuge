@@ -44,6 +44,7 @@ the debug key. `assembleRelease` → `app/build/outputs/apk/release/app-release.
 | `engine/LogWriter.kt` | 3-day activity log on a background thread |
 | `engine/Sims.kt`, `Guards.kt`, `Alerts.kt` | SIMs + call account per SIM, permissions/Xawile/lock checks, notifications |
 | `net/Supabase.kt`, `net/Licence.kt` | Email sign-in, token refresh, local sign-out, licence read |
+| `net/DeviceLock.kt` | One account, one phone: phone ID and the `claim_goat_device` call |
 | `ui/` | Sign in, Home, Permissions, Log; `AppDialog` mirrors Xawile's `app_dialog.dart` |
 
 ## Design (1.1.0)
@@ -85,6 +86,14 @@ the debug key. `assembleRelease` → `app/build/outputs/apk/release/app-release.
   permission / accessibility / SIM lost, licence lost, a pop-up that will not close.
 - Limit alert text, exactly: `lambarkan xaddigii wuu gaadhee iska badal` (dialog + loud notification).
 - PIN never leaves the phone, never logged (text read off pop-ups is scrubbed), never shown.
+- **One account, one phone** (1.2.0, owner's decision): table `goat_devices` + RPC
+  `claim_goat_device(p_device_id, p_device_name)` (`supabase/migrations/2026-12-12-goat-devices.sql`,
+  applied to the live project 2026-12-12). Every licence check claims first: the first phone locks
+  the account; another phone gets "other_device", is signed out (`scope=local`) and told to ask
+  support. Users can only read their own row; the only write path is the RPC. **To move a customer
+  to a new phone, an admin deletes their row** (Supabase table editor / service role). Phone ID =
+  `ANDROID_ID` (survives reinstall and updates, changes on factory reset). Separate from Xawile's
+  own lock (`license_keys.device_id`), which is never touched.
 - Licence: `license_keys` row with `is_active = true` and `expires_at` null or `> now` (server
   compares). **Never** call `validate-license` / `license-status`, never write `license_keys`.
   Offline: last good check counts for 24 h. Sign-out is `scope=local`.

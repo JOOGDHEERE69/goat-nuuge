@@ -137,6 +137,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     val l = Licence.check(ctx)
                     licence = l
                     busy = false
+                    if (l.otherDevice) {
+                        // One account, one phone: this phone was refused and signed out.
+                        signInError = l.message
+                        return@launch
+                    }
                     go(if (Guards.missing(ctx).isNotEmpty()) Screen.PERMISSIONS else Screen.HOME)
                 }
                 is Auth.Result.Failed -> {
@@ -161,6 +166,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val r = Licence.check(ctx)
             licence = r
+            if (r.otherDevice) signInError = r.message
             if (r.signedOut) screen = Screen.SIGN_IN
         }
     }
@@ -248,7 +254,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             licence = l
             busy = false
             when {
-                l.signedOut -> screen = Screen.SIGN_IN
+                l.signedOut -> {
+                    if (l.otherDevice) signInError = l.message
+                    screen = Screen.SIGN_IN
+                }
                 !l.allowed -> notice = Notice("No valid licence", l.message)
                 Guards.xawileWatching(ctx) -> askXawile = true
                 else -> launch()
